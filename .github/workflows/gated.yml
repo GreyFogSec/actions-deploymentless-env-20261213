@@ -1,0 +1,21 @@
+name: Deployment-less protected environment
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  gated:
+    runs-on: ubuntu-slim
+    environment:
+      name: production
+      deployment: false
+    steps:
+      - name: Prove environment-secret release
+        env:
+          SYNTHETIC_ENVIRONMENT_SECRET: ${{ secrets.SYNTHETIC_ENVIRONMENT_SECRET }}
+        run: |
+          set -euo pipefail
+          echo "environment_secret_present=$([[ -n "${SYNTHETIC_ENVIRONMENT_SECRET}" ]] && echo yes || echo no)"
+          printf '%s' "${SYNTHETIC_ENVIRONMENT_SECRET}" | sha256sum | sed 's/ .*/ environment_secret_sha256/'
